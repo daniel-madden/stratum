@@ -1,5 +1,9 @@
 import {
   Monitor,
+  MousePointer2,
+  ShieldCheck,
+  Ellipsis,
+  Link2,
   Network,
   Server,
   Database,
@@ -10,10 +14,7 @@ import {
   Landmark,
   Users,
   Layers,
-  Box,
   Activity,
-  Sun,
-  Moon,
   Download,
   Save,
   ChevronRight,
@@ -22,16 +23,11 @@ import {
   Play,
   Pause,
   StepForward,
-  ScanSearch,
-  Map,
-  Boxes,
   Plus,
   Minus,
   Maximize,
   Cable,
   Zap,
-  PanelRight,
-  ScrollText,
   X,
   FileJson,
   FolderOpen,
@@ -41,6 +37,10 @@ import {
 import { createElement } from "lucide";
 export const icons = {
   Monitor,
+  MousePointer2,
+  ShieldCheck,
+  Ellipsis,
+  Link2,
   Network,
   Server,
   Database,
@@ -51,10 +51,7 @@ export const icons = {
   Landmark,
   Users,
   Layers,
-  Box,
   Activity,
-  Sun,
-  Moon,
   Download,
   Save,
   ChevronRight,
@@ -63,16 +60,11 @@ export const icons = {
   Play,
   Pause,
   StepForward,
-  ScanSearch,
-  Map,
-  Boxes,
   Plus,
   Minus,
   Maximize,
   Cable,
   Zap,
-  PanelRight,
-  ScrollText,
   X,
   FileJson,
   FolderOpen,
@@ -95,7 +87,7 @@ export function icon(i: keyof typeof icons | IconNode, size = 16) {
   const svg = createElement(node);
   svg.setAttribute("width", String(size));
   svg.setAttribute("height", String(size));
-  svg.setAttribute("stroke-width", "1.7");
+  svg.setAttribute("stroke-width", "1.5");
   svg.setAttribute("aria-hidden", "true");
   return svg;
 }

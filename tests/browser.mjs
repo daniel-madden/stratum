@@ -28,40 +28,59 @@ try {
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForSelector(".node");
     assert.equal(page.workers().length, fallback ? 0 : 1);
-    await page.click("#step");
+    assert.equal(await page.locator("table").isVisible(), false);
+    assert.equal(await page.locator(".art").count(), 7);
+    assert.equal(await page.locator(".packet animateMotion").count(), 7);
+    await page.click("#pause");
+    assert.ok(
+      await page.locator(".lines").evaluate((svg) => svg.animationsPaused()),
+    );
+    await page.click('[data-node="0"]');
     assert.equal(await page.getByRole("switch").count(), 9);
     assert.equal(
       await page.getByRole("switch", { name: "Hardware Attestation" }).count(),
       1,
     );
+    await page.click("#activity");
     assert.match(await page.innerText("#metrics"), /provenance/i);
     assert.match(await page.innerText("thead"), /controls verified/i);
+    await page.click("#dismissActivity");
     await page.click("#probe");
     await page.waitForSelector("dialog h2");
     assert.equal(await page.innerText("dialog h2"), "PASS");
     await page.click("#close");
+    await page.click("#layers");
     await page.click('[data-scale="3"]');
     await page.click('[data-group="3"]');
     await page.click("#fit");
+    await page.click('[data-node="1"]');
     await page.click('[data-slot="2"]');
     await page.waitForSelector('[data-slot="2"][aria-checked="false"]');
+    await page.click("#dismissDetails");
     await page.click("#forward");
+    await page.click("#more");
     await page.click("#save");
     await page.click("#close");
     await page.click("#reset");
+    await page.click("#more");
     await page.click("#load");
+    await page.click("#activity");
     await page.click("tbody tr:first-child");
     assert.equal(await page.locator("pre").count(), 2);
     await page.click("#close");
+    await page.click("#dismissActivity");
+    await page.click("#add");
     await page.click('[data-tool="1"]');
     await page.click("#world", { position: { x: 100, y: 110 } });
     await page.waitForSelector('[data-node="7"]');
-    await page.click('[data-tab="1"]');
+    await page.click("#links");
     await page.click('[data-tool="1"]');
     await page.click('[data-node="7"]');
     await page.click('[data-node="1"]');
-    await page.waitForSelector(".ports >> text=unverified_api");
+    await page.click('[data-node="1"]');
+    await page.waitForSelector(".ports >> text=unverified api");
     for (const ext of ["json", "csv"]) {
+      await page.click("#more");
       await page.click("#export");
       const pending = page.waitForEvent("download");
       await page.click("#" + ext);
@@ -82,15 +101,15 @@ try {
           /^tick,event,src,dst,border,verified_controls,status,hash/,
         );
     }
-    await page.click("#theme");
-    await page.waitForSelector("body.light");
+
     for (const [id, event] of [
       "Flood quarantined",
       "Coverage gap",
       "Shadow bypass",
       "Offline attestation",
     ].entries()) {
-      await page.selectOption("select", String(id + 1));
+      await page.selectOption("#scenario", String(id + 1));
+      await page.click("#activity");
       await page.waitForSelector("tbody >> text=" + event);
       if (!id) {
         await page.click("#guard");
