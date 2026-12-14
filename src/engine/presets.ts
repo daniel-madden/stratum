@@ -7,11 +7,11 @@ import {
   type Point,
 } from "./types";
 export const names = [
-  "Governance Controls Baseline",
-  "17-State Benefits Portal Cascade",
-  "Local-to-Cloud Sovereignty Leak",
-  "The “Move Fast” Shadow Deployment",
-  "Orbital Edge Autonomy Under Blackout",
+  "Connected community",
+  "Benefits portal outage",
+  "Cross-border data transfer",
+  "Skipped security checks",
+  "Satellite blackout",
 ];
 export function contains(points: Point[], x: number, y: number) {
   let inside = false,
@@ -150,13 +150,13 @@ export function preset(id = 0): Scenario {
     s.links.push({ src, dst, kind });
   }
   if (id === 0) {
-    add(0, 13, 49, "Edge WS-01");
-    add(1, 33, 49, "Switch-01");
-    add(2, 46, 25, "Civic Server");
-    add(3, 46, 73, "Data Vault");
-    add(4, 68, 25, "GPU Cluster");
-    add(5, 68, 73, "AI Gateway");
-    add(8, 87, 49, "Registry");
+    add(0, 13, 49, "Laptop");
+    add(1, 33, 49, "Home Wi-Fi");
+    add(2, 46, 25, "Local clinic");
+    add(3, 46, 73, "Data vault");
+    add(4, 68, 25, "Data center");
+    add(5, 68, 73, "Cloud service");
+    add(8, 87, 49, "Public registry");
     wire(0, 1);
     wire(1, 2);
     wire(1, 3);

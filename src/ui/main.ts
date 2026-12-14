@@ -17,21 +17,21 @@ import { recording, type Recording, type State } from "../worker/session";
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
 const dialog = document.querySelector("dialog")!;
 const overlays = [
-  "Jurisdictional Polygons",
-  "Physical Infrastructure",
+  "Boundaries",
+  "Devices",
   "Control Coverage",
-  "Chain of Custody",
-  "Threat & Drift Heatmap",
+  "Data flow",
+  "Risk heatmap",
 ];
 const labels = [
-  "Edge WS",
-  "Switch",
-  "Civic Server",
+  "Laptop",
+  "Home Wi-Fi",
+  "Clinic",
   "Data Vault",
-  "GPU Cluster",
-  "AI Gateway",
-  "Ground Stn",
-  "Orbital",
+  "Data center",
+  "Cloud service",
+  "Ground station",
+  "Satellite",
   "Registry",
   "Ombudsman",
 ];
@@ -57,84 +57,125 @@ const btn = (
 $("#app").innerHTML = String(
   html` <header>
       <strong
-        ><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor">
-          <path
-            d="M1 9L16 1L31 9L16 17Z M1 16L5 14L16 20L27 14L31 16L16 24Z M1 23L5 21L16 27L27 21L31 23L16 31Z"
-          /></svg
-        >STRATUM</strong
-      ><small>v0.1.0</small>
+        ><img src="/icon.svg" alt="" width="33" height="33" />Stratum</strong
+      >
+      <hr />
       <div class="scenario">
-        ${icon("Boxes", 18)}<select id="scenario" aria-label="Scenario">
+        <select id="scenario" aria-label="Scenario">
           ${names.map((name, i) => html`<option value="${i}">${name}</option>`)}</select
         >${icon("ChevronDown")}
       </div>
       <div class="push"></div>
       <div id="live"></div>
-      ${btn("save", "Save", "", "Save replay")}${btn("load", "FolderOpen", "", "Load replay")}${btn("export", "Download", "Export")}${btn("theme", "Sun", "", "Toggle theme")}
+      ${btn("activity", "Activity", "Activity")}${btn("probe", "ShieldCheck", "Run audit")}${btn("more", "Ellipsis", "", "File options")}
     </header>
-    <nav>
-      <div class="segment">
-        <button id="run">${icon("Play", 14)}Realtime</button
-        ><button id="step">${icon("StepForward", 14)}Step-through</button>
+    <main id="viewport">
+      <div id="world"></div>
+      <div id="hint"></div>
+      <div id="special"></div>
+      <nav class="float" aria-label="Map tools">
+        ${btn("pointer", "MousePointer2", "", "Select")}
+        ${btn("add", "Plus", "", "Add a device")}
+        ${btn("links", "Link2", "", "Connect devices")}
+        ${btn("faults", "Zap", "", "Simulate a fault")}
+        <hr />
+        ${btn("layers", "Layers", "", "Map layers")}
+      </nav>
+      <div id="legend"><i></i>Verified<i></i>Warning<i></i>Blocked</div>
+      <div class="playback float">
+        ${btn("reset", "RotateCcw", "", "Reset scenario")}${btn("pause", "Pause", "", "Pause simulation")}${btn("forward", "StepForward", "", "Advance one step")}
+        <hr />
+        <select id="speed" aria-label="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option selected value="1">1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
       </div>
-      ${btn("forward", "StepForward", "Capture / Forward")}${btn("reset", "RotateCcw", "Reset")}${btn("probe", "ScanSearch", "Audit Probe", "Adversarial Audit Probe")}
-      <div id="metrics"></div>
-    </nav>
-    <main>
-      <aside>
-        <h3>${icon("Layers")} GIS Overlays</h3>
-        <section class="overlays">
-          ${overlays.map((o, i) => html`<label><input type="checkbox" data-layer="${i}" ${opacity[i] ? "checked" : ""} />${o}<input type="range" aria-label="${o} opacity" data-alpha="${i}" value="${opacity[i] || 75}" /></label>`)}
-        </section>
-        <h3>${icon("Box")} Toolkit</h3>
+      <div class="zoom float">
+        ${btn("minus", "Minus", "", "Zoom out")}<span id="percent"></span
+        >${btn("plus", "Plus", "", "Zoom in")}
+        <hr />
+        ${btn("fit", "Maximize", "", "Fit map")}
+      </div>
+      <aside id="palette" class="float panel" hidden>
+        <h3>Edit network ${btn("dismissTools", "X", "", "Close")}</h3>
         <div class="tabs">
-          ${["Nodes", "Links", "Faults"].map((t, i) => html`<button data-tab="${i}">${t}</button>`)}
+          ${["Devices", "Connections", "Faults"].map((t, i) => html`<button data-tab="${i}">${t}</button>`)}
         </div>
         <section id="tools"></section>
       </aside>
-      <article>
+      <aside id="settings" class="panel float" hidden>
+        <h3>Map layers ${btn("dismissSettings", "X", "", "Close")}</h3>
+        ${overlays.map((o, i) => html`<label><input type="checkbox" data-layer="${i}" ${opacity[i] ? "checked" : ""} />${o}<input type="range" aria-label="${o} opacity" data-alpha="${i}" value="${opacity[i] || 75}" /></label>`)}
+        <h4>Map scale</h4>
         <div id="scale"></div>
-        <div id="viewport">
-          <div id="world"></div>
-          <div class="zoom">
-            ${btn("plus", "Plus")}${btn("minus", "Minus")}${btn("fit", "Maximize", "", "Fit topology")}
-          </div>
-          <div id="legend"><i></i>Verified<i></i>Drift<i></i>Breach</div>
-          <div id="hint"></div>
-          <div id="special"></div>
-        </div>
-      </article>
-      <aside id="rack"></aside>
-    </main>
-    <footer>
-      <div class="drawer">
-        <h3>${icon("ScrollText")} Event List <b id="count"></b></h3>
-        <span id="clock"></span>
-        <div class="push"></div>
-        ${btn("pdu", "FileJson", "PDU Inspector")}${btn("pause", "Pause", "", "Pause or resume")}
-      </div>
-      <section id="log">
-        <table>
-          <thead>
-            <tr>
-              ${["Tick", "Event", "Source → Destination", "Border Crossing", "Controls Verified", "Status", ""].map((t) => html`<th>${t}</th>`)}
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </section>
-    </footer>`,
+      </aside>
+      <aside id="details" class="panel float" hidden>
+        <h3>Device details ${btn("dismissDetails", "X", "", "Close")}</h3>
+        <div id="rack"></div>
+      </aside>
+      <aside id="files" class="panel float" hidden>
+        ${btn("save", "Save", "Save replay")}${btn("load", "FolderOpen", "Load replay")}${btn("export", "Download", "Export")}
+      </aside>
+      <footer class="panel float" hidden>
+        <h3>
+          Activity <span id="count"></span
+          ><span id="clock"></span>${btn("dismissActivity", "X", "", "Close")}
+        </h3>
+        <div id="metrics"></div>
+        ${btn("pdu", "FileJson", "Inspect latest packet")}
+        <section id="log">
+          <table>
+            <thead>
+              <tr>
+                ${["Tick", "Event", "Source → Destination", "Border Crossing", "Controls Verified", "Status", ""].map((t) => html`<th>${t}</th>`)}
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </footer>
+    </main>`,
 );
+let panel = "";
+function show(id = "") {
+  panel = panel === id ? "" : id;
+  document
+    .querySelectorAll<HTMLElement>(".panel")
+    .forEach((el) => (el.hidden = !el.matches(panel || ".none")));
+  if (panel !== "#palette" && tool < 0) {
+    tab = 0;
+    $("#hint").textContent = "";
+  }
+  $("#pointer").classList.toggle("active", !panel && tool < 0);
+  $("#layers").classList.toggle("active", panel === "#settings");
+  $("#activity").classList.toggle("active", panel === "footer");
+}
+function cancel() {
+  tool = source = -1;
+  tab = 0;
+  show();
+  tools();
+  map();
+}
 function tools() {
   document
     .querySelectorAll("[data-tab]")
     .forEach((b, i) => b.classList.toggle("active", tab === i));
+  $("#pointer").classList.toggle("active", !panel && tool < 0);
+  ["add", "links", "faults"].forEach((name, index) =>
+    $("#" + name).classList.toggle(
+      "active",
+      (panel === "#palette" || tool >= 0) && tab === index,
+    ),
+  );
   $("#tools").className = tab ? "list" : "";
   $("#tools").innerHTML = String(
     html`${[labels, channels, faults][tab]!.map((t, i) => html`<button class="${tool === i ? "active" : ""}" draggable="${tab === 0}" data-tool="${i}" title="${tab === 0 ? devices[i] : t}">${icon(tab === 0 ? hardware[i]! : tab === 1 ? "Cable" : "Zap", 18)}${t.replaceAll("_", " ")}</button>`)}`,
   );
   $("#hint").textContent =
-    tab === 2
+    tab === 2 && panel === "#palette"
       ? "Fault target · " + state.graph.nodes[selected]!.name
       : tool < 0
         ? ""
@@ -145,12 +186,27 @@ function tools() {
             : "Select destination port";
 }
 function map() {
-  $("#world").innerHTML = String(draw(state, selected, scale, source));
+  const world = $("#world");
+  const elapsed =
+    world.querySelector<SVGSVGElement>(".lines")?.getCurrentTime() ?? 0;
+  world.innerHTML = String(
+    draw(
+      state,
+      panel === "#details" ? selected : -1,
+      scale,
+      source,
+      world.clientWidth,
+      world.clientHeight,
+      Number(($("#speed") as HTMLSelectElement).value),
+    ),
+  );
+  world.querySelector<SVGSVGElement>(".lines")?.setCurrentTime(elapsed);
+  $("#percent").textContent = Math.round(zoom * 100) + "%";
   motion();
   $("#world").style.transform = "scale(" + zoom + ")";
   $("#world").style.transformOrigin = focus[0] + "% " + focus[1] + "%";
   $("#scale").innerHTML = String(
-    html`${icon("Map")}${scales.map((s, i) => html`${i ? icon("ChevronRight", 12) : ""}<button data-scale="${i}" class="${scale === i ? "active" : ""}">${s}</button>`)}`,
+    html`${scales.map((s, i) => html`<button data-scale="${i}" class="${scale === i ? "active" : ""}">${s}</button>`)}`,
   );
 }
 const tick = (t: number) => String(t).padStart(6, "0");
@@ -160,10 +216,12 @@ function rack() {
     links = g.links.filter((l) => l.src === selected || l.dst === selected),
     last = state.events.findLast((h) => h.dst === selected);
   $("#rack").innerHTML = String(
-    html`<h3>${icon("PanelRight")} Node Inspector</h3>
-      <div class="identity">
+    html` <div class="identity">
         <div>${icon(hardware[devices.indexOf(n.kind)]!, 24)}</div>
-        <section><strong>${n.name}</strong><small>${n.kind}</small></section>
+        <section>
+          <strong>${n.name}</strong
+          ><small>${n.kind.replaceAll("_", " ")}</small>
+        </section>
       </div>
       <div class="jur">${icon("LocateFixed", 14)}${zone(g, n).name}</div>
       <h4>
@@ -172,10 +230,10 @@ function rack() {
       <div class="slots">
         ${controls.map(({ label: l }, i) => html`<button role="switch" aria-checked="${n.slots[i]}" data-slot="${i}" title="${l} · ${artifacts[i]}">${l}<span></span></button>`)}
       </div>
-      <h4>${icon("Activity")} Port Diagnostics</h4>
+      <h4>${icon("Activity")} Connections</h4>
       <section class="ports">
         <div>Last event <em>${last?.event ?? "Idle"}</em></div>
-        ${links.map((l) => html`<div>${l.src === selected ? "OUT" : "IN"} · ${g.nodes[l.src === selected ? l.dst : l.src]!.name}<em>${state.severed ? "offline" : l.kind}</em></div>`)}
+        ${links.map((l) => html`<div>${l.src === selected ? "OUT" : "IN"} · ${g.nodes[l.src === selected ? l.dst : l.src]!.name}<em>${state.severed ? "offline" : l.kind.replaceAll("_", " ")}</em></div>`)}
         <div>Rate / limit <em>${n.rate} / ${n.limit}</em></div>
         <div>Last latency <em>${last?.latency ?? 0} min</em></div>
       </section>`,
@@ -188,10 +246,11 @@ function motion() {
 }
 function mode() {
   motion();
-  $("#live").innerHTML = String(html`<i></i>${running ? "LIVE" : "PAUSED"}`);
+  $("#live").innerHTML = String(html`<i></i>${running ? "Live" : "Paused"}`);
   $("#live").classList.toggle("off", !running);
-  $("#run").classList.toggle("active", running);
-  $("#step").classList.toggle("active", !running);
+  const label = running ? "Pause simulation" : "Resume simulation";
+  $("#pause").title = label;
+  $("#pause").setAttribute("aria-label", label);
   $("#pause").innerHTML = icon(running ? "Pause" : "Play").outerHTML;
 }
 function modal(title: string, content: ReturnType<typeof html>) {
@@ -210,7 +269,7 @@ function modal(title: string, content: ReturnType<typeof html>) {
 function inspect(h?: Hop) {
   if (!h) return;
   modal(
-    "PDU Inspector · " + tick(h.tick),
+    "Packet details · " + tick(h.tick),
     html`<p>${h.event} · ${h.status} · ${h.latency} min</p>
       <div class="frames">
         ${[h.inbound, h.outbound].map(
@@ -291,11 +350,11 @@ function render(s: State) {
   mode();
   if (s.audit)
     modal(
-      "Adversarial Audit Probe",
+      "Audit results",
       html`<h2 class="${s.audit.pass ? "good" : "warn"}">
           ${s.audit.pass ? "PASS" : "FAIL"}
         </h2>
-        <p>Retrospective sample · ${s.audit.sample}</p>
+        <p>Sample packet · ${s.audit.sample}</p>
         ${s.audit.failures.map((f) => html`<p>${f}</p>`)}`,
     );
 }
@@ -319,6 +378,8 @@ function load(id: number, r?: Recording, guard?: boolean) {
       { op: "step", count: id === 0 ? 9 : 1 },
     ],
   };
+  if (guard === undefined) show();
+  tab = 0;
   selected = 0;
   scale = [2, 3, 0, 2, 4][id]!;
   zoom = 1;
@@ -374,10 +435,43 @@ document.onclick = (e) => {
   const b = (e.target as Element).closest<HTMLElement>("button,tr");
   if (!state) return;
   if (!b) {
-    if ($("#world").contains(e.target as Node)) place(e);
+    if (
+      !dialog.open &&
+      (e.target === $("#viewport") || $("#world").contains(e.target as Node))
+    ) {
+      if (tool >= 0) place(e);
+      else cancel();
+    }
     return;
   }
   const d = b.dataset;
+  if (b.id.startsWith("dismiss") || b.id === "pointer") {
+    cancel();
+    return;
+  }
+  const category = ["add", "links", "faults"].indexOf(b.id);
+  if (category >= 0) {
+    if (panel === "#palette" && category === tab) {
+      cancel();
+      return;
+    }
+    tool = source = -1;
+    if (panel !== "#palette") show("#palette");
+    tab = category;
+    tools();
+    map();
+    return;
+  }
+  if (["layers", "more", "activity"].includes(b.id)) {
+    tool = source = -1;
+    show(
+      b.id === "layers" ? "#settings" : b.id === "more" ? "#files" : "footer",
+    );
+    tools();
+    map();
+    return;
+  }
+  if (panel === "#files") show();
   if (d.tab) {
     tab = +d.tab;
     tool = source = -1;
@@ -399,9 +493,11 @@ document.onclick = (e) => {
       } else act({ op: "fault", node: selected, kind: faults[tool]! });
       tool = -1;
     }
+    show();
     tools();
   }
   if (d.scale) {
+    show();
     scale = +d.scale;
     zoom = [2, 1.35, 1, 1, 0.87][scale]!;
     const anchor = state.graph.zones.find(
@@ -431,7 +527,7 @@ document.onclick = (e) => {
       zoom = 1.35;
       const n = state.graph.nodes[selected]!;
       focus = [n.x, n.y];
-    }
+    } else if (panel !== "#details") show("#details");
     map();
     rack();
   }
@@ -444,15 +540,11 @@ document.onclick = (e) => {
     case "guard":
       load(1, undefined, !state.graph.nodes[0]!.slots[4]);
       break;
-    case "run":
-      running = true;
-      break;
+
     case "pause":
       running = !running;
       break;
-    case "step":
-      running = false;
-      break;
+
     case "forward":
       running = false;
       act({ op: "step", count: 1 });
@@ -466,11 +558,6 @@ document.onclick = (e) => {
       break;
     case "pdu":
       inspect(state.events.at(-1));
-      break;
-    case "theme":
-      b.innerHTML = icon(
-        document.body.classList.toggle("light") ? "Moon" : "Sun",
-      ).outerHTML;
       break;
     case "plus":
     case "minus":
@@ -526,6 +613,10 @@ document.onclick = (e) => {
 };
 document.oninput = (e) => {
   const el = e.target as HTMLInputElement;
+  if (el.id === "speed") {
+    schedule();
+    map();
+  }
   if (el.id === "scenario") load(+el.value);
   if (el.dataset.layer || el.dataset.alpha) {
     const i = Number(el.dataset.layer ?? el.dataset.alpha);
@@ -539,7 +630,7 @@ document.oninput = (e) => {
 };
 document.ondragstart = (e) => {
   const el = (e.target as Element).closest<HTMLElement>("[data-tool]");
-  if (el) {
+  if (el && tab === 0) {
     tool = Number(el.dataset.tool);
     e.dataTransfer?.setData("text/plain", String(tool));
   }
@@ -547,18 +638,28 @@ document.ondragstart = (e) => {
 $("#viewport").ondragover = (e) => e.preventDefault();
 $("#viewport").ondrop = (e) => {
   e.preventDefault();
-  place(e);
+  if (tool >= 0 && !tab) {
+    show();
+    place(e);
+  }
 };
 document.onkeydown = (e) => {
-  if (e.key === "Escape") {
-    tool = source = -1;
-    tools();
-    map();
-  }
+  if (e.key === "Escape" && !dialog.open) cancel();
   if (e.key === "Enter" && (e.target as HTMLElement).dataset.hop)
     (e.target as HTMLElement).click();
 };
+let timer: number;
+function schedule() {
+  window.clearInterval(timer);
+  timer = window.setInterval(
+    () => {
+      if (running && state) act({ op: "step", count: 1 });
+    },
+    1400 / Number(($("#speed") as HTMLSelectElement).value),
+  );
+}
 load(0);
-setInterval(() => {
-  if (running && state) act({ op: "step", count: 1 });
-}, 1400);
+schedule();
+new ResizeObserver(() => {
+  if (state) map();
+}).observe($("#world"));
