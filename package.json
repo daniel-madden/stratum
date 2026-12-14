@@ -1,0 +1,27 @@
+{
+  "name": "stratum",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "smoke": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "lucide": "^1.91.0",
+    "zod": "4.3.6"
+  }
+}
