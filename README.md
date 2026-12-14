@@ -6,6 +6,8 @@ A browser-based governance topology and spatial simulation studio for testing AI
 
 ![Connected community map showing a laptop and home Wi-Fi connected to a clinic, data vault, data center, cloud service, and public registry](docs/connected-community.png)
 
+*Connected community. Follow the two routes from a home laptop to the public registry.*
+
 ## Reading the map
 
 Moving dots show the direction of data flow. Green checks indicate verified devices, amber badges flag warnings, and red badges indicate blocked traffic. Select a device to inspect its controls, or open **Activity** for the event history and packet details.
@@ -41,6 +43,24 @@ Open the local address Vite prints in a browser. The app runs entirely in the br
 | Cross-border data transfer | Advance from the clinic to the cloud. The destination checks both the consent manifest and its import mapping. |
 | Skipped security checks | A direct path skips access control and output validation. Run the probe to see the coverage failure. |
 | Satellite blackout | Queue forty decisions under temporary authority. Watch RF delivery and the pending count after reconnection. |
+
+## Scenario screenshots
+
+![Seventeen state portals connected to a federal portal, with red badges on states 1, 6, 11, and 16](docs/benefits-portal.png)
+
+*Benefits portal outage. Traffic controls isolate four affected states while the other thirteen keep sending data to the federal portal.*
+
+![Satellite and ground station with the relay’s nine control switches and connection details open](docs/satellite-controls.png)
+
+*Satellite blackout. With 39 minutes of the outage remaining, the relay records an offline attestation and queues the result for delivery.*
+
+![Activity panel showing a coverage warning at the clinic followed by a blocked transfer to the cloud](docs/border-check.png)
+
+*Cross-border data transfer. The clinic sends a packet without a consent record. The cloud service blocks it at the jurisdiction boundary.*
+
+![Failed audit listing incomplete attestation, bypassed controls, and an admitted tampered probe](docs/audit-results.png)
+
+*Skipped security checks. The audit identifies a route that bypasses access control and output validation. A simulated tampered packet gets through.*
 
 ## Governance controls and exports
 
